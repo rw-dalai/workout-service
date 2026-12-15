@@ -1,0 +1,148 @@
+openapi: 3.1.0
+
+info:
+  title: Workout Service API
+  version: 1.0.0
+
+servers:
+  - url: /
+
+paths:
+
+  /api/workouts:
+
+    get:
+      tags: [Workouts]
+      summary: List all workouts
+      operationId: getAllWorkouts
+      responses:
+        "200":
+          description: all workouts, an empty list if there are none
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workout"
+
+    post:
+      tags: [Workouts]
+      summary: Create a workout
+      operationId: createWorkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkoutRequest"
+      responses:
+        "201":
+          description: the new workout
+          headers:
+            Location:
+              description: the address of the new workout
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "400":
+          description: the title is too short
+        "404":
+          description: no customer with this id
+        "409":
+          description: the customer already has a workout with this title
+
+    delete:
+      tags: [Workouts]
+      summary: Delete all workouts
+      operationId: deleteAllWorkouts
+      responses:
+        "204":
+          description: all workouts are deleted, no body
+
+  /api/workouts/{id}:
+
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: the id of the workout
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags: [Workouts]
+      summary: Get one workout
+      operationId: getOneWorkout
+      responses:
+        "200":
+          description: the workout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "404":
+          description: there is no workout with this id
+
+    put:
+      tags: [Workouts]
+      summary: Change a workout
+      operationId: updateWorkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkoutRequest"
+      responses:
+        "200":
+          description: the changed workout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "400":
+          description: the title is too short
+        "404":
+          description: there is no workout with this id
+        "409":
+          description: the customer already has a workout with this title
+
+    delete:
+      tags: [Workouts]
+      summary: Delete a workout
+      operationId: deleteWorkout
+      responses:
+        "204":
+          description: deleted, no body
+        "404":
+          description: there is no workout with this id
+
+components:
+
+  schemas:
+
+    Workout:
+      type: object
+      required: [id, title, done]
+      properties:
+        id: { type: integer, format: int64, examples: [1] }
+        title: { type: string, minLength: 3, examples: [Push Ups] }
+        done: { type: boolean, examples: [false] }
+
+    CreateWorkoutRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 3, examples: [Leg Day] }
+        customerId: { type: integer, format: int64, default: 1 }
+
+    UpdateWorkoutRequest:
+      type: object
+      required: [title, done]
+      properties:
+        title: { type: string, minLength: 3, examples: [Push Ups] }
+        done: { type: boolean, examples: [true] }

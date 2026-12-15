@@ -1,0 +1,29 @@
+# PROFIL: gilt immer, application-dev.yaml legt den Komfort beim Entwickeln darauf
+
+spring:
+  application:
+    name: workout-service
+  jackson:
+    deserialization:
+      # JSON: ein zusätzliches Feld im Body ist ein 400
+      fail-on-unknown-properties: true
+  datasource:
+    url: jdbc:h2:mem:workout
+  jpa:
+    hibernate:
+      # JPA: Tabellen beim Start anlegen, beim Stopp löschen
+      ddl-auto: create-drop
+    # OPEN SESSION IN VIEW: ausdrücklich gesetzt, sonst warnt Spring beim Start
+    open-in-view: true
+  mvc:
+    # PROBLEM DETAILS: auch für die Fehler des Frameworks (kaputtes JSON, Id keine Zahl, @NotBlank)
+    problemdetails:
+      enabled: true
+
+# SWAGGER UI: zeigt den Vertrag aus static/openapi.yaml, die zwei Schalter vermeiden Warnungen
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    url: /openapi.yaml

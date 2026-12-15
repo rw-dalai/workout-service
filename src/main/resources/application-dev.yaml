@@ -1,0 +1,23 @@
+# PROFIL DEV: der Komfort beim Entwickeln, ./gradlew bootRun schaltet es ein, andere Wege im README.md
+
+spring:
+  h2:
+    console:
+      # H2 KONSOLE: http://localhost:8080/h2-console, JDBC URL jdbc:h2:mem:workout
+      enabled: true
+  jpa:
+    properties:
+      hibernate:
+        # SQL: formatiert im Log
+        format_sql: true
+  web:
+    error:
+      # ERROR: eine vergessene Exception nennt beim Entwickeln ihren Grund, ohne dieses Profil nie
+      include-message: always
+
+logging:
+  level:
+    # SQL: jede Anweisung im Log
+    org.hibernate.SQL: debug
+    # LOGGING: je Request der gefundene Handler und der Status, auch wenn keine Route passt
+    web: debug

@@ -1,0 +1,105 @@
+@startuml
+' ---- Layout & Stil ----
+scale 2
+hide empty methods
+
+' ---- Legende ----
+legend right
+<<RichType>>: Stark typisierte Primitive
+<<ValueObject>>: Value Objects
+<<entity>>: Persistente Entität
+<<enum>>: Aufzählung
+<<PK>>: eigener Primary Key, kein autoincrement
+<<unique>>: Eindeutige Einschränkung
+<font:DejaVu Sans Mono>◆</font> ausgefüllte Raute: Komposition
+<font:DejaVu Sans Mono>◇</font> leere Raute: Aggregation
+endlegend
+
+' ===================== Packages =====================
+
+package Shared #EEF6FF {
+  class Email << (R,#FFEECC) RichType >> {
+    +value: String
+  }
+  class PasswordHash << (R,#FFEECC) RichType >> {
+    +value: String
+  }
+  class TimeSlot << (V,#CCEEFF) ValueObject >> {
+    +startTime: LocalTime
+    +endTime: LocalTime
+  }
+  enum Priority <<enum>> {
+    LOW
+    MEDIUM
+    HIGH
+  }
+  enum Role <<enum>> {
+    USER
+    ADMIN
+  }
+}
+
+package Customers #FFF5E6 {
+  class Customer <<entity>> {
+    +name: String
+    +email: Email <<unique>>
+  }
+  class Account <<entity>> {
+    +customer: Customer <<unique>>
+    +passwordHash: PasswordHash
+    +role: Role
+  }
+}
+
+package Goals #FFF0FF {
+  abstract class Goal <<entity>> {
+    +customer: Customer
+  }
+  class StreakGoal <<entity>> {
+    +targetDays: Integer
+  }
+  class DurationGoal <<entity>> {
+    +targetMinutesPerWeek: Integer
+  }
+}
+
+package Workouts #EAF8EA {
+  class Workout <<entity>> {
+    +customer: Customer
+    +title: String
+    +done: boolean
+    +priority: Priority
+    +schedules: List<Schedule>
+  }
+  class Schedule <<entity>> {
+    +workout: Workout
+    +date: LocalDate
+    +timeSlot: TimeSlot
+  }
+}
+
+StreakGoal -up-|> Goal
+DurationGoal -up-|> Goal
+
+' ===================== Beziehungen =====================
+
+' Workout zu Schedule (1:n Komposition)
+Workout "1" *-- "0..*" Schedule : "> schedules"
+
+' Workout zu Customer (n:1)
+Workout "0..*" --o "0..1" Customer : "> customer"
+
+' Account zu Customer (1:1, eigene Id, FK customer_id unique)
+Account "0..1" --o "1" Customer : "> customer"
+
+' Goal zu Customer (n:1)
+Goal "0..*" --o "1" Customer : "> customer"
+
+' ---- unsichtbare Kanten nur für die Anordnung: Shared liegt unten ----
+Customer -[hidden]down- Email
+Email -[hidden]right- PasswordHash
+PasswordHash -[hidden]right- TimeSlot
+TimeSlot -[hidden]right- Priority
+Priority -[hidden]right- Role
+
+@enduml

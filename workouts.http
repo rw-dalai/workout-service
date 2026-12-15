@@ -1,0 +1,32 @@
+# Start mit ./gradlew bootRun, dann eine Id aus "Get all workouts" in der nächsten Zeile einsetzen
+@id = 1
+
+### Get all workouts
+GET http://localhost:8080/api/workouts
+
+### Get one workout
+GET http://localhost:8080/api/workouts/{{id}}
+
+### Create workout
+POST http://localhost:8080/api/workouts
+Content-Type: application/json
+
+{
+  "title": "Leg Day",
+  "customerId": 1
+}
+
+### Update workout
+PUT http://localhost:8080/api/workouts/{{id}}
+Content-Type: application/json
+
+{
+  "title": "Push Ups",
+  "done": true
+}
+
+### Delete workout
+DELETE http://localhost:8080/api/workouts/{{id}}
+
+### Delete all workouts
+DELETE http://localhost:8080/api/workouts
